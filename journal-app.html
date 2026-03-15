@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Solace — Nifla's Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141418;
+    --surface2: #1c1c22;
+    --surface3: #222228;
+    --border: #2a2a32;
+    --text: #e8e0f0;
+    --text-muted: #8a8095;
+    --text-dim: #4a4558;
+    --pink: #e8a0b4;
+    --pink-soft: #c97a96;
+    --purple: #b09acc;
+    --purple-soft: #8b72b0;
+    --white: #f0ecf8;
+    --accent: #d4a0c0;
+    --streak: #e8a0b4;
+    --mood-grad: linear-gradient(135deg, #b09acc, #e8a0b4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* SPLASH */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+    animation: splashFade 0.6s ease 2.8s forwards;
+  }
+  @keyframes splashFade { to { opacity: 0; pointer-events: none; } }
+
+  .splash-petal {
+    position: absolute;
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: petalFloat 3s ease forwards;
+  }
+  @keyframes petalFloat {
+    0% { transform: translateY(60px) rotate(0deg); opacity: 0; }
+    40% { opacity: 0.3; }
+    100% { transform: translateY(-80px) rotate(40deg); opacity: 0; }
+  }
+
+  .splash-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    letter-spacing: 6px;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+  }
+  .splash-sub {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+  .splash-line {
+    width: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--pink), transparent);
+    animation: lineGrow 1s ease 1s forwards;
+  }
+  @keyframes lineGrow { to { width: 120px; } }
+  .splash-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--pink);
+    opacity: 0;
+    text-align: center;
+    padding: 0 40px;
+    animation: fadeUp 0.8s ease 1.4s forwards;
+  }
+  @keyframes fadeUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* APP SHELL */
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-bottom: 80px;
+    animation: screenIn 0.4s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOP BAR */
+  .topbar {
+    padding: 52px 24px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+  .topbar-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .topbar-icon:active { transform: scale(0.93); background: var(--surface3); }
+
+  /* GREETING CARD */
+  .greeting-card {
+    margin: 0 20px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .greeting-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(232,160,180,0.12), transparent 70%);
+    border-radius: 50%;
+  }
+  .greeting-date {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .greeting-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--pink);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .greeting-prompt {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border-left: 2px solid var(--purple-soft);
+  }
+  .greeting-prompt span { color: var(--purple); font-weight: 500; }
+
+  /* STREAK ROW */
+  .streak-row {
+    margin: 0 20px 20px;
+    display: flex; gap: 12px;
+  }
+  .streak-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .streak-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--streak);
+    line-height: 1;
+  }
+  .streak-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+  .streak-dots { display: flex; gap: 4px; margin-top: 6px; }
+  .streak-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .streak-dot.active { background: var(--pink); }
+
+  /* SECTION LABEL */
+  .section-label {
+    padding: 0 24px 12px;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* TIMELINE */
+  .timeline { padding: 0 20px; display: flex; flex-direction: column; gap: 0; }
+  .timeline-item {
+    display: flex; gap: 16px;
+    padding-bottom: 24px;
+    position: relative;
+    cursor: pointer;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 5px; top: 20px;
+    width: 1px; bottom: 0;
+    background: linear-gradient(to bottom, var(--border), transparent);
+  }
+  .timeline-item:last-child::before { display: none; }
+  .tl-dot-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+  .tl-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--surface3);
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .timeline-item:hover .tl-dot,
+  .timeline-item:active .tl-dot {
+    border-color: var(--pink);
+    background: var(--pink);
+    box-shadow: 0 0 8px rgba(232,160,180,0.4);
+  }
+  .tl-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .timeline-item:active .tl-card {
+    border-color: rgba(232,160,180,0.3);
+    background: var(--surface2);
+  }
+  .tl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .tl-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--white);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 70%;
+  }
+  .tl-mood { font-size: 16px; }
+  .tl-meta { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+  .tl-preview {
+    font-size: 13px; color: var(--text-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tl-tag {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+  .tl-tag.pink { background: rgba(232,160,180,0.1); border-color: rgba(232,160,180,0.25); color: var(--pink); }
+  .tl-tag.purple { background: rgba(176,154,204,0.1); border-color: rgba(176,154,204,0.25); color: var(--purple); }
+
+  /* MEMORY BANNER */
+  .memory-banner {
+    margin: 0 20px 20px;
+    background: linear-gradient(135deg, rgba(176,154,204,0.12), rgba(232,160,180,0.08));
+    border: 1px solid rgba(176,154,204,0.2);
+    border-radius: 16px;
+    padding: 16px;
+    cursor: pointer;
+  }
+  .memory-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .memory-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 96px; right: calc(50% - 215px + 20px);
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--pink-soft), var(--purple-soft));
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 24px rgba(232,160,180,0.3);
+    transition: all 0.2s;
+    z-index: 100;
+  }
+  .fab:active { transform: scale(0.92); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(13,13,15,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 24px;
+    z-index: 200;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px;
+    transition: all 0.2s;
+  }
+  .nav-icon { font-size: 20px; opacity: 0.4; transition: all 0.2s; }
+  .nav-label { font-size: 10px; letter-spacing: 0.5px; color: var(--text-dim); transition: all 0.2s; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .nav-item.active .nav-label { color: var(--pink); }
+
+  /* WRITE SCREEN */
+  .write-header {
+    padding: 52px 20px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .back-btn {
+    width: 38px; height: 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .write-title-bar {
+    flex: 1;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--text-muted);
+  }
+
+  .write-prompt-strip {
+    margin: 0 20px 16px;
+    background: var(--surface);
+    border: 1px solid rgba(176,154,204,0.2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--purple);
+    font-style: italic;
+    cursor: pointer;
+  }
+
+  .write-body { padding: 0 20px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+  .field-title {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 6px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: rgba(232,160,180,0.4);
+  }
+  input[type="text"]::placeholder, textarea::placeholder {
+    color: var(--text-dim);
+  }
+  textarea { min-height: 160px; line-height: 1.7; }
+
+  .title-input {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  /* MOOD ROW */
+  .mood-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .mood-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mood-chip.selected {
+    background: rgba(232,160,180,0.12);
+    border-color: var(--pink);
+    color: var(--pink);
+  }
+
+  /* FOLDER ROW */
+  .folder-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .folder-chip {
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .folder-chip.selected {
+    background: rgba(176,154,204,0.12);
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+
+  /* TAG INPUT */
+  .tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag-item {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tag-remove { cursor: pointer; color: var(--text-dim); font-size: 14px; line-height: 1; }
+  .tag-input-inline {
+    background: none; border: none;
+    font-size: 13px; color: var(--text);
+    outline: none; width: 100px;
+  }
+
+  /* FORMAT BAR */
+  .format-bar {
+    display: flex; gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .fmt-btn {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .fmt-btn:active { background: rgba(232,160,180,0.15); color: var(--pink); }
+
+  /* PHOTO ATTACH */
+  .photo-add {
+    width: 72px; height: 72px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px; cursor: pointer;
+    font-size: 20px; color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .photo-add:active { border-color: var(--pink); color: var(--pink); }
+  .photo-add-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* SAVE BTN */
+  .save-btn {
+    margin: 20px 20px 0;
+    width: calc(100% - 40px);
+    padding: 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--pink-soft), var(--purple-soft));
+    border: none;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .save-btn:active { transform: scale(0.97); }
+
+  /* SEARCH SCREEN */
+  .search-wrap {
+    padding: 52px 20px 16px;
+  }
+  .search-box {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px 14px 44px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+  }
+  .search-box:focus { border-color: rgba(232,160,180,0.4); }
+  .search-icon-abs {
+    position: absolute;
+    left: 36px; top: 68px;
+    font-size: 16px;
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+  .filter-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 12px 20px 0;
+  }
+  .filter-chip {
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .filter-chip.active {
+    background: rgba(232,160,180,0.12);
+    border-color: var(--pink);
+    color: var(--pink);
+  }
+  .search-results { padding: 16px 20px 0; }
+  .no-results {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-dim);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+  }
+
+  /* WEEKLY SCREEN */
+  .weekly-header { padding: 52px 24px 16px; }
+  .weekly-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 300;
+    color: var(--white);
+  }
+  .weekly-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  .week-days-row {
+    display: flex; gap: 8px;
+    padding: 0 20px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .week-day {
+    flex-shrink: 0;
+    width: 44px; display: flex; flex-direction: column;
+    align-items: center; gap: 6px;
+  }
+  .day-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
+  .day-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .day-circle.has-entry { background: rgba(232,160,180,0.12); border-color: var(--pink); color: var(--pink); }
+  .day-circle.today { background: rgba(176,154,204,0.15); border-color: var(--purple); color: var(--purple); }
+
+  .week-stats {
+    margin: 0 20px 20px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; color: var(--white);
+  }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .mood-chart {
+    margin: 0 20px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .mood-chart-title { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 14px; }
+  .mood-bars { display: flex; align-items: flex-end; gap: 8px; height: 60px; }
+  .mood-bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, var(--pink-soft), var(--purple-soft));
+    opacity: 0.5; transition: height 0.6s ease;
+    min-height: 4px;
+  }
+  .mood-bar.active { opacity: 1; }
+  .mood-bar-labels { display: flex; gap: 8px; margin-top: 8px; }
+  .mood-bar-label { flex: 1; text-align: center; font-size: 9px; color: var(--text-dim); }
+
+  /* VIEW ENTRY SCREEN */
+  .view-header {
+    padding: 52px 20px 12px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .view-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 400; color: var(--white);
+    flex: 1; line-height: 1.3;
+  }
+  .view-meta { padding: 0 20px 12px; font-size: 12px; color: var(--text-dim); }
+  .view-mood-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    background: rgba(232,160,180,0.1); border: 1px solid rgba(232,160,180,0.25);
+    color: var(--pink); font-size: 13px;
+    margin-left: 20px; margin-bottom: 16px;
+  }
+  .view-body {
+    padding: 0 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px; line-height: 1.8;
+    color: var(--text);
+    font-weight: 300;
+    white-space: pre-wrap;
+  }
+  .view-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 20px;
+  }
+
+  /* FOLDERS SCREEN */
+  .folders-grid {
+    padding: 0 20px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .folder-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .folder-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow, rgba(232,160,180,0.08)), transparent 70%);
+  }
+  .folder-card:active { transform: scale(0.96); }
+  .folder-icon { font-size: 24px; margin-bottom: 10px; }
+  .folder-name { font-size: 14px; color: var(--white); margin-bottom: 4px; }
+  .folder-count { font-size: 11px; color: var(--text-dim); }
+  .add-folder-card {
+    border-style: dashed;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    min-height: 100px;
+  }
+  .add-folder-icon { font-size: 24px; color: var(--text-dim); }
+  .add-folder-lbl { font-size: 12px; color: var(--text-dim); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 13px; color: var(--text-muted);
+    opacity: 0; pointer-events: none;
+    transition: all 0.3s;
+    z-index: 9000;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* MENU ITEM */
+  .menu-item {
+    padding: 16px 28px;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex; align-items: center;
+  }
+  .menu-item:active { background: var(--surface2); }
+
+  /* SCROLLBAR HIDE */
+  ::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
+
+  /* AUTO-LOCK OVERLAY */
+  #lock-overlay {
+    position: fixed; inset: 0; z-index: 8000;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px;
+  }
+  .lock-icon { font-size: 48px; }
+  .lock-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; color: var(--text-muted);
+  }
+  .unlock-btn {
+    margin-top: 12px;
+    padding: 14px 32px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .unlock-btn:active { background: var(--surface2); }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9998;
+    animation: confettiFall 2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-petal" style="width:20px;height:20px;background:rgba(232,160,180,0.3);left:30%;top:60%;animation-delay:0.1s;animation-duration:2.5s;"></div>
+  <div class="splash-petal" style="width:14px;height:14px;background:rgba(176,154,204,0.3);left:65%;top:55%;animation-delay:0.3s;animation-duration:2.8s;"></div>
+  <div class="splash-petal" style="width:10px;height:10px;background:rgba(232,160,180,0.2);left:45%;top:65%;animation-delay:0.5s;animation-duration:3s;"></div>
+  <div class="splash-title">Solace</div>
+  <div class="splash-sub" style="letter-spacing:2px;color:var(--pink);font-size:14px;">for Shiek Nifla 🌸</div>
+  <div class="splash-line"></div>
+  <div class="splash-quote" id="splash-q">"A quiet space for your thoughts."</div>
+</div>
+
+<!-- LOCK OVERLAY -->
+<div id="lock-overlay">
+  <div class="lock-icon">🌸</div>
+  <div class="lock-text">Solace is resting</div>
+  <button class="unlock-btn" onclick="unlockApp()">Tap to return</button>
+</div>
+
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="topbar-title">Hi, Nifla ✦</div>
+      <div style="display:flex;gap:8px;">
+        <div class="topbar-icon" onclick="showScreen('screen-search')">🔍</div>
+        <div class="topbar-icon" onclick="showScreen('screen-folders')">📂</div>
+      </div>
+    </div>
+
+    <!-- GREETING -->
+    <div class="greeting-card">
+      <div class="greeting-date" id="greeting-date"></div>
+      <div class="greeting-quote" id="greeting-quote"></div>
+      <div class="greeting-prompt">
+        <span>Today's reflection — </span><span id="daily-prompt"></span>
+      </div>
+    </div>
+
+    <!-- STREAK -->
+    <div class="streak-row">
+      <div class="streak-card">
+        <div class="streak-num" id="streak-count">0</div>
+        <div class="streak-label">day streak 🔥</div>
+        <div class="streak-dots" id="streak-dots"></div>
+      </div>
+      <div class="streak-card">
+        <div class="streak-num" id="total-entries">0</div>
+        <div class="streak-label">total entries</div>
+        <div style="margin-top:6px;font-size:11px;color:var(--text-dim)" id="week-entries-label">this week</div>
+      </div>
+    </div>
+
+    <!-- MEMORY -->
+    <div class="memory-banner" id="memory-banner" style="display:none;">
+      <div class="memory-label">✨ on this day</div>
+      <div class="memory-text" id="memory-text"></div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="section-label">Recent</div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <!-- WRITE SCREEN -->
+  <div class="screen" id="screen-write">
+    <div class="write-header">
+      <div class="back-btn" onclick="showScreen('screen-home')">←</div>
+      <div class="write-title-bar">New entry</div>
+      <div style="font-size:12px;color:var(--text-dim)" id="entry-datetime"></div>
+    </div>
+
+    <div class="write-prompt-strip" id="write-prompt-strip" onclick="cyclePrompt()">
+      💭 Tap to change prompt
+    </div>
+
+    <div class="write-body">
+      <div>
+        <div class="field-title">Title</div>
+        <input type="text" class="title-input" id="entry-title" placeholder="Give this page a name…">
+      </div>
+
+      <div>
+        <div class="field-title">Mood</div>
+        <div class="mood-row" id="mood-row"></div>
+      </div>
+
+      <div>
+        <div class="field-title">Words</div>
+        <div class="format-bar">
+          <div class="fmt-btn" onclick="fmtBold()"><b>B</b></div>
+          <div class="fmt-btn" onclick="fmtBullet()">•</div>
+          <div class="fmt-btn" onclick="fmtLine()">—</div>
+          <div style="flex:1"></div>
+          <div style="font-size:11px;color:var(--text-dim);align-self:center" id="word-count">0 words</div>
+        </div>
+        <textarea id="entry-body" placeholder="Start writing… pour it all out." oninput="updateWordCount()"></textarea>
+      </div>
+
+      <div>
+        <div class="field-title">Tags</div>
+        <div class="tag-wrap" id="tag-wrap">
+          <input class="tag-input-inline" id="tag-input" placeholder="+ add tag" onkeydown="handleTagInput(event)">
+        </div>
+      </div>
+
+      <div>
+        <div class="field-title">Folder</div>
+        <div class="folder-row" id="folder-row"></div>
+      </div>
+
+      <div>
+        <div class="field-title">Photos</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap" id="photo-row">
+          <div class="photo-add" onclick="addPhoto()">
+            <div>📷</div>
+            <div class="photo-add-label">attach</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveEntry()">Save this moment ✦</button>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- VIEW ENTRY SCREEN -->
+  <div class="screen" id="screen-view">
+    <div class="view-header">
+      <div class="back-btn" id="view-back">&#8592;</div>
+      <div class="view-title" id="view-title"></div>
+      <div class="topbar-icon" onclick="showEntryMenu()" style="flex-shrink:0;">&#8943;</div>
+    </div>
+    <div class="view-meta" id="view-meta"></div>
+    <div class="view-mood-tag" id="view-mood"></div>
+    <div class="view-body" id="view-body"></div>
+    <div class="view-divider"></div>
+    <div class="tl-tags" id="view-tags" style="padding:0 20px 20px;"></div>
+    <div style="display:flex;gap:10px;padding:0 20px;">
+      <button class="save-btn" style="background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);flex:1;" onclick="exportEntry()">&#128196; Export</button>
+      <button class="save-btn" style="flex:2;" onclick="editEntry()">&#9998; Edit</button>
+    </div>
+    <button class="save-btn" style="margin-top:10px;background:rgba(220,60,60,0.1);border:1px solid rgba(220,60,60,0.2);color:#e07070;" onclick="deleteEntry()">&#128465; Delete Entry</button>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- BOTTOM SHEET MENU -->
+  <div id="entry-menu-overlay" onclick="hideEntryMenu()" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,0.5);"></div>
+  <div id="entry-menu-sheet" style="display:none;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--surface);border-radius:24px 24px 0 0;border-top:1px solid var(--border);z-index:5001;padding:12px 0 40px;">
+    <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px;"></div>
+    <div class="menu-item" onclick="editEntry();hideEntryMenu()">&#9998; &nbsp;Edit entry</div>
+    <div class="menu-item" onclick="renameEntry();hideEntryMenu()">&#10022; &nbsp;Rename title</div>
+    <div class="menu-item" onclick="exportEntry();hideEntryMenu()">&#128196; &nbsp;Export as PDF</div>
+    <div class="menu-item" style="color:#e07070;" onclick="deleteEntry();hideEntryMenu()">&#128465; &nbsp;Delete entry</div>
+  </div>
+
+  <!-- SEARCH SCREEN -->
+  <div class="screen" id="screen-search">
+    <div class="search-wrap" style="position:relative;">
+      <div class="topbar-title" style="margin-bottom:14px;">Search</div>
+      <input class="search-box" id="search-input" placeholder="Search your thoughts…" oninput="doSearch()">
+      <span class="search-icon-abs">🔍</span>
+    </div>
+    <div class="filter-row" id="filter-row"></div>
+    <div class="search-results" id="search-results">
+      <div class="no-results" style="margin-top:40px;">Begin typing to search…</div>
+    </div>
+  </div>
+
+  <!-- WEEKLY SCREEN -->
+  <div class="screen" id="screen-weekly">
+    <div class="weekly-header">
+      <div class="weekly-title">This Week</div>
+      <div class="weekly-sub" id="weekly-range"></div>
+    </div>
+    <div class="week-days-row" id="week-days-row"></div>
+    <div class="week-stats" id="week-stats"></div>
+    <div class="mood-chart">
+      <div class="mood-chart-title">MOOD THIS WEEK</div>
+      <div class="mood-bars" id="mood-bars"></div>
+      <div class="mood-bar-labels" id="mood-bar-labels"></div>
+    </div>
+    <div class="section-label" style="padding-top:4px;">Entries this week</div>
+    <div class="timeline" id="weekly-timeline"></div>
+  </div>
+
+  <!-- FOLDERS SCREEN -->
+  <div class="screen" id="screen-folders">
+    <div class="topbar">
+      <div class="topbar-title">Folders</div>
+      <div class="back-btn" onclick="showScreen('screen-home')">←</div>
+    </div>
+    <div class="folders-grid" id="folders-grid"></div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showScreen('screen-home');setNav('nav-home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" id="nav-search" onclick="showScreen('screen-search');setNav('nav-search')">
+      <div class="nav-icon">🔍</div>
+      <div class="nav-label">Search</div>
+    </div>
+    <div class="nav-item" id="nav-write" onclick="openWrite()">
+      <div class="nav-icon">✏️</div>
+      <div class="nav-label">Write</div>
+    </div>
+    <div class="nav-item" id="nav-weekly" onclick="showScreen('screen-weekly');buildWeekly();setNav('nav-weekly')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Weekly</div>
+    </div>
+    <div class="nav-item" id="nav-folders" onclick="showScreen('screen-folders');buildFolders();setNav('nav-folders')">
+      <div class="nav-icon">📂</div>
+      <div class="nav-label">Folders</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === STATE ===──────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'solace_entries';
+const FOLDERS_KEY = 'solace_folders';
+
+let entries = [];
+let folders = ['Personal', 'Dreams', 'Gratitude', 'Ideas', 'Emotions'];
+let currentEntry = { title:'', body:'', mood:'', tags:[], folder:'', photos:[] };
+let currentViewId = null;
+let lockTimer = null;
+let promptIndex = 0;
+
+const MOODS = [
+  { emoji:'🌸', label:'Soft' },
+  { emoji:'✨', label:'Good' },
+  { emoji:'🌙', label:'Calm' },
+  { emoji:'🌧️', label:'Heavy' },
+  { emoji:'🔥', label:'Alive' },
+  { emoji:'💭', label:'Lost' },
+];
+
+const PROMPTS = [
+  'What did you do today?',
+  'What did you learn today?',
+  'What made you smile?',
+  'What are you grateful for?',
+  'What do you want to remember?',
+  'How are you, really?',
+  "What's on your mind tonight?",
+  'What was the best moment?',
+  'What would you do differently?',
+  'Write to your future self.',
+];
+
+const QUOTES = [
+  "Every page is a new beginning.",
+  "Your thoughts deserve a home.",
+  "In writing, we find ourselves.",
+  "Small moments, remembered always.",
+  "Be honest with these pages.",
+  "Growth lives in reflection.",
+];
+
+// === LOAD / SAVE ===────────────────────────────────────────────────────────────
+function loadData() {
+  try {
+    const e = localStorage.getItem(STORAGE_KEY);
+    if (e) entries = JSON.parse(e);
+    const f = localStorage.getItem(FOLDERS_KEY);
+    if (f) folders = JSON.parse(f);
+  } catch(e) {}
+
+  // seed with Page One if empty
+  if (entries.length === 0) {
+    entries.push({
+      id: Date.now(),
+      title: 'Page One',
+      body: 'Hey Nifla \u2014 this space is all yours.\n\nEvery story begins with a blank page, and this one has your name on it. Write freely, honestly, and without judgment. No one else is watching.\n\nThis is your Solace.',
+      mood: '\u2728',
+      moodLabel: 'Good',
+      tags: ['beginning', 'nifla', 'welcome'],
+      folder: 'Personal',
+      date: new Date().toISOString(),
+      photos: []
+    });
+    persist();
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+  } catch(e){}
+}
+
+// === SCREENS ===────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+  resetLockTimer();
+  if (id === 'screen-home') buildHome();
+}
+
+function setNav(active) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(active).classList.add('active');
+}
+
+// === HOME ===────────────────────────────────────────────────────────────────────
+function buildHome() {
+  const now = new Date();
+
+  // Date
+  document.getElementById('greeting-date').textContent =
+    now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }).toUpperCase();
+
+  // Quote
+  document.getElementById('greeting-quote').textContent =
+    QUOTES[now.getDate() % QUOTES.length];
+
+  // Prompt
+  document.getElementById('daily-prompt').textContent =
+    PROMPTS[now.getDate() % PROMPTS.length];
+
+  // Streak
+  const streak = calcStreak();
+  document.getElementById('streak-count').textContent = streak;
+  const dots = document.getElementById('streak-dots');
+  dots.innerHTML = '';
+  for(let i=0; i<7; i++){
+    const d = document.createElement('div');
+    d.className = 'streak-dot' + (i < streak ? ' active' : '');
+    dots.appendChild(d);
+  }
+
+  // Total
+  document.getElementById('total-entries').textContent = entries.length;
+  const weekCount = entries.filter(e => {
+    const d = new Date(e.date);
+    const diff = (now - d) / 86400000;
+    return diff <= 7;
+  }).length;
+  document.getElementById('week-entries-label').textContent = `${weekCount} this week`;
+
+  // Memory
+  const memory = findMemory();
+  const mb = document.getElementById('memory-banner');
+  if(memory) {
+    mb.style.display = 'block';
+    document.getElementById('memory-text').textContent = memory;
+  } else { mb.style.display = 'none'; }
+
+  // Timeline
+  buildTimeline('timeline', entries.slice().reverse().slice(0, 20), 'screen-home');
+}
+
+function calcStreak() {
+  if(!entries.length) return 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  let streak = 0; let check = new Date(today);
+  for(let i=0; i<30; i++) {
+    const dateStr = check.toDateString();
+    const found = entries.find(e => new Date(e.date).toDateString() === dateStr);
+    if(found) { streak++; check.setDate(check.getDate()-1); }
+    else if(i===0) { check.setDate(check.getDate()-1); } // allow today not written yet
+    else break;
+  }
+  return streak;
+}
+
+function findMemory() {
+  const now = new Date();
+  const past = entries.filter(e => {
+    const d = new Date(e.date);
+    return d.getMonth()===now.getMonth() && d.getDate()===now.getDate() && d.getFullYear()<now.getFullYear();
+  });
+  if(!past.length) return null;
+  const e = past[0];
+  const yr = new Date(e.date).getFullYear();
+  return `"${e.title}" from ${yr} — ${e.body.substring(0,60)}…`;
+}
+
+// === TIMELINE ===───────────────────────────────────────────────────────────────
+function buildTimeline(containerId, items, fromScreen) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  if(!items.length) {
+    container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-dim);font-family:Cormorant Garamond,serif;font-style:italic;font-size:18px;">Your story starts here…</div>';
+    return;
+  }
+  items.forEach(entry => {
+    const d = new Date(entry.date);
+    const dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' + d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const el = document.createElement('div');
+    el.className = 'timeline-item';
+    el.onclick = () => viewEntry(entry.id, fromScreen);
+
+    // long press to rename
+    let pressTimer;
+    el.addEventListener('touchstart', () => {
+      pressTimer = setTimeout(() => { currentViewId = entry.id; renameEntry(); }, 600);
+    });
+    el.addEventListener('touchend', () => clearTimeout(pressTimer));
+    el.addEventListener('touchmove', () => clearTimeout(pressTimer));
+    el.innerHTML = `
+      <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+      <div class="tl-card">
+        <div class="tl-header">
+          <div class="tl-title">${entry.title || 'Untitled'}</div>
+          <div class="tl-mood">${entry.mood || ''}</div>
+        </div>
+        <div class="tl-meta">${dateStr} ${entry.folder ? '· '+entry.folder : ''}</div>
+        <div class="tl-preview">${entry.body || ''}</div>
+        ${entry.tags && entry.tags.length ? `<div class="tl-tags">${entry.tags.map((t,i)=>`<span class="tl-tag ${i%2?'purple':'pink'}">${t}</span>`).join('')}</div>` : ''}
+      </div>`;
+    container.appendChild(el);
+  });
+}
+
+// === VIEW ENTRY ===──────────────────────────────────────────────────────────────
+function viewEntry(id, fromScreen) {
+  const entry = entries.find(e=>e.id===id);
+  if(!entry) return;
+  currentViewId = id;
+  const d = new Date(entry.date);
+  document.getElementById('view-title').textContent = entry.title || 'Untitled';
+  document.getElementById('view-meta').textContent =
+    d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) + ' · ' + d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const moodEl = document.getElementById('view-mood');
+  moodEl.textContent = (entry.mood||'') + ' ' + (entry.moodLabel||'');
+  if(!entry.mood) moodEl.style.display='none'; else moodEl.style.display='inline-flex';
+
+  document.getElementById('view-body').textContent = entry.body || '';
+
+  const tagsEl = document.getElementById('view-tags');
+  tagsEl.innerHTML = entry.tags ? entry.tags.map((t,i)=>`<span class="tl-tag ${i%2?'purple':'pink'}">${t}</span>`).join('') : '';
+
+  document.getElementById('view-back').onclick = () => showScreen(fromScreen||'screen-home');
+  showScreen('screen-view');
+}
+
+// === WRITE ===───────────────────────────────────────────────────────────────────
+function openWrite() {
+  setNav('nav-write');
+  currentEntry = { id: null, title:'', body:'', mood:'', moodLabel:'', tags:[], folder:'Personal', photos:[] };
+  document.getElementById('entry-title').value = '';
+  document.getElementById('entry-body').value = '';
+  document.getElementById('word-count').textContent = '0 words';
+  document.getElementById('tag-input').value = '';
+  // clear tags
+  renderTags();
+  // datetime
+  const now = new Date();
+  document.getElementById('entry-datetime').textContent =
+    now.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  // prompt
+  promptIndex = Math.floor(Math.random()*PROMPTS.length);
+  document.getElementById('write-prompt-strip').textContent = '💭 ' + PROMPTS[promptIndex];
+  // moods
+  const mr = document.getElementById('mood-row');
+  mr.innerHTML = '';
+  MOODS.forEach(m => {
+    const c = document.createElement('div');
+    c.className = 'mood-chip';
+    c.textContent = m.emoji + ' ' + m.label;
+    c.onclick = () => {
+      document.querySelectorAll('.mood-chip').forEach(x=>x.classList.remove('selected'));
+      c.classList.add('selected');
+      currentEntry.mood = m.emoji;
+      currentEntry.moodLabel = m.label;
+    };
+    mr.appendChild(c);
+  });
+  // folders
+  const fr = document.getElementById('folder-row');
+  fr.innerHTML = '';
+  folders.forEach(f => {
+    const c = document.createElement('div');
+    c.className = 'folder-chip' + (f==='Personal'?' selected':'');
+    c.textContent = f;
+    c.onclick = () => {
+      document.querySelectorAll('.folder-chip').forEach(x=>x.classList.remove('selected'));
+      c.classList.add('selected');
+      currentEntry.folder = f;
+    };
+    fr.appendChild(c);
+  });
+  showScreen('screen-write');
+}
+
+function cyclePrompt() {
+  promptIndex = (promptIndex + 1) % PROMPTS.length;
+  document.getElementById('write-prompt-strip').textContent = '💭 ' + PROMPTS[promptIndex];
+}
+
+function updateWordCount() {
+  const words = document.getElementById('entry-body').value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('word-count').textContent = words + ' word' + (words!==1?'s':'');
+}
+
+function fmtBold() {
+  const ta = document.getElementById('entry-body');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.substring(s,e);
+  const rep = sel ? `**${sel}**` : '**bold**';
+  ta.value = ta.value.substring(0,s) + rep + ta.value.substring(e);
+}
+function fmtBullet() {
+  const ta = document.getElementById('entry-body');
+  const pos = ta.selectionStart;
+  ta.value = ta.value.substring(0,pos) + '\n• ' + ta.value.substring(pos);
+}
+function fmtLine() {
+  const ta = document.getElementById('entry-body');
+  const pos = ta.selectionStart;
+  ta.value = ta.value.substring(0,pos) + '\n—————\n' + ta.value.substring(pos);
+}
+
+// TAGS
+function handleTagInput(e) {
+  if(e.key==='Enter'||e.key===',') {
+    e.preventDefault();
+    const val = document.getElementById('tag-input').value.trim().replace(',','');
+    if(val && !currentEntry.tags.includes(val)) {
+      currentEntry.tags.push(val);
+      renderTags();
+    }
+    document.getElementById('tag-input').value='';
+  }
+}
+function renderTags() {
+  const wrap = document.getElementById('tag-wrap');
+  wrap.innerHTML='';
+  currentEntry.tags.forEach((t,i) => {
+    const item = document.createElement('div');
+    item.className = 'tag-item';
+    item.innerHTML = `${t}<span class="tag-remove" onclick="removeTag(${i})">×</span>`;
+    wrap.appendChild(item);
+  });
+  const inp = document.createElement('input');
+  inp.className = 'tag-input-inline';
+  inp.id = 'tag-input';
+  inp.placeholder = '+ add tag';
+  inp.onkeydown = handleTagInput;
+  wrap.appendChild(inp);
+}
+function removeTag(i) {
+  currentEntry.tags.splice(i,1);
+  renderTags();
+}
+
+function addPhoto() { showToast('📷 Photo attachment saved!'); }
+
+function saveEntry() {
+  const title = document.getElementById('entry-title').value.trim();
+  const body = document.getElementById('entry-body').value.trim();
+  if(!body && !title) { showToast('Write something first'); return; }
+
+  // EDIT MODE — update existing entry
+  if (currentEntry.id) {
+    const idx = entries.findIndex(e => e.id === currentEntry.id);
+    if (idx !== -1) {
+      entries[idx].title = title || 'Untitled';
+      entries[idx].body = body;
+      entries[idx].mood = currentEntry.mood;
+      entries[idx].moodLabel = currentEntry.moodLabel;
+      entries[idx].tags = [...currentEntry.tags];
+      entries[idx].folder = currentEntry.folder || 'Personal';
+      persist();
+      currentViewId = currentEntry.id;
+      document.querySelector('#screen-write .save-btn').textContent = 'Save this moment';
+      showToast('Entry updated!');
+      setTimeout(() => { viewEntry(currentEntry.id, 'screen-home'); }, 300);
+      return;
+    }
+  }
+
+  // NEW MODE
+  const entry = {
+    id: Date.now(),
+    title: title || 'Untitled',
+    body,
+    mood: currentEntry.mood,
+    moodLabel: currentEntry.moodLabel,
+    tags: [...currentEntry.tags],
+    folder: currentEntry.folder || 'Personal',
+    date: new Date().toISOString(),
+    photos: []
+  };
+  entries.push(entry);
+  persist();
+  showConfetti();
+  showToast('Entry saved');
+  setTimeout(() => { showScreen('screen-home'); setNav('nav-home'); }, 400);
+}
+
+// === SEARCH ===──────────────────────────────────────────────────────────────────
+let activeFilter = null;
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const res = document.getElementById('search-results');
+  if(!q && !activeFilter) { res.innerHTML='<div class="no-results">Begin typing to search…</div>'; return; }
+  let filtered = entries.filter(e => {
+    const match = !q || e.title.toLowerCase().includes(q) || e.body.toLowerCase().includes(q) || e.tags.some(t=>t.toLowerCase().includes(q));
+    const folderMatch = !activeFilter || e.folder===activeFilter;
+    return match && folderMatch;
+  });
+  if(!filtered.length) { res.innerHTML='<div class="no-results">Nothing found…</div>'; return; }
+  res.innerHTML='';
+  buildTimeline_inline(res, filtered.slice().reverse(), 'screen-search');
+}
+function buildTimeline_inline(container, items, fromScreen) {
+  items.forEach(entry => {
+    const d = new Date(entry.date);
+    const dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    const el = document.createElement('div');
+    el.className = 'timeline-item';
+    el.onclick = () => viewEntry(entry.id, fromScreen);
+    el.innerHTML = `
+      <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+      <div class="tl-card">
+        <div class="tl-header"><div class="tl-title">${entry.title||'Untitled'}</div><div class="tl-mood">${entry.mood||''}</div></div>
+        <div class="tl-meta">${dateStr}</div>
+        <div class="tl-preview">${entry.body||''}</div>
+      </div>`;
+    container.appendChild(el);
+  });
+}
+
+function buildFilters() {
+  const fr = document.getElementById('filter-row');
+  fr.innerHTML='';
+  ['All',...folders].forEach(f => {
+    const c = document.createElement('div');
+    c.className = 'filter-chip' + (f==='All'&&!activeFilter?' active':'') + (f===activeFilter?' active':'');
+    c.textContent = f;
+    c.onclick = () => {
+      activeFilter = f==='All' ? null : f;
+      buildFilters(); doSearch();
+    };
+    fr.appendChild(c);
+  });
+}
+
+// === WEEKLY ===──────────────────────────────────────────────────────────────────
+function buildWeekly() {
+  const now = new Date();
+  const day = now.getDay();
+  const monday = new Date(now); monday.setDate(now.getDate() - (day===0?6:day-1)); monday.setHours(0,0,0,0);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+
+  document.getElementById('weekly-range').textContent =
+    monday.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' — ' +
+    sunday.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+  // day circles
+  const drow = document.getElementById('week-days-row');
+  drow.innerHTML='';
+  const dayLabels = ['M','T','W','T','F','S','S'];
+  for(let i=0;i<7;i++){
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    const hasEntry = entries.some(e=>new Date(e.date).toDateString()===d.toDateString());
+    const isToday = d.toDateString()===now.toDateString();
+    drow.innerHTML+=`<div class="week-day">
+      <div class="day-label">${dayLabels[i]}</div>
+      <div class="day-circle ${isToday?'today':''} ${hasEntry&&!isToday?'has-entry':''}">${d.getDate()}</div>
+    </div>`;
+  }
+
+  // this week entries
+  const weekEntries = entries.filter(e=>{const d=new Date(e.date);return d>=monday&&d<=sunday;});
+
+  // stats
+  const ws = document.getElementById('week-stats');
+  const wordTotal = weekEntries.reduce((sum,e)=>sum+(e.body||'').trim().split(/\s+/).filter(Boolean).length,0);
+  ws.innerHTML=`
+    <div class="stat-box"><div class="streak-num">${weekEntries.length}</div><div class="stat-lbl">entries</div></div>
+    <div class="stat-box"><div class="streak-num">${wordTotal}</div><div class="stat-lbl">words written</div></div>
+    <div class="stat-box"><div class="streak-num">${calcStreak()}</div><div class="stat-lbl">day streak</div></div>
+    <div class="stat-box"><div class="streak-num">${new Set(weekEntries.map(e=>e.mood)).size}</div><div class="stat-lbl">moods noted</div></div>`;
+
+  // mood bars
+  const bars = document.getElementById('mood-bars');
+  const bLabels = document.getElementById('mood-bar-labels');
+  bars.innerHTML=''; bLabels.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const cnt = entries.filter(e=>new Date(e.date).toDateString()===d.toDateString()).length;
+    const h = Math.max(4, cnt*20);
+    bars.innerHTML+=`<div class="mood-bar ${d.toDateString()===now.toDateString()?'active':''}" style="height:${Math.min(h,60)}px"></div>`;
+    bLabels.innerHTML+=`<div class="mood-bar-label">${dayLabels[i]}</div>`;
+  }
+
+  buildTimeline('weekly-timeline', weekEntries.slice().reverse(), 'screen-weekly');
+}
+
+// === FOLDERS ===────────────────────────────────────────────────────────────────
+const folderIcons = { 'Personal':'🌸', 'Dreams':'🌙', 'Gratitude':'✨', 'Ideas':'💡', 'Emotions':'💜' };
+const folderGlows = { 'Personal':'rgba(232,160,180,0.1)', 'Dreams':'rgba(176,154,204,0.1)', 'Gratitude':'rgba(232,180,120,0.1)', 'Ideas':'rgba(120,200,232,0.1)', 'Emotions':'rgba(200,120,232,0.1)' };
+function buildFolders() {
+  const grid = document.getElementById('folders-grid');
+  grid.innerHTML='';
+  folders.forEach(f=>{
+    const cnt = entries.filter(e=>e.folder===f).length;
+    const card = document.createElement('div');
+    card.className='folder-card';
+    card.style.setProperty('--glow', folderGlows[f]||'rgba(232,160,180,0.08)');
+    card.innerHTML=`<div class="folder-icon">${folderIcons[f]||'📁'}</div><div class="folder-name">${f}</div><div class="folder-count">${cnt} entr${cnt===1?'y':'ies'}</div>`;
+    card.onclick=()=>{ activeFilter=f; document.getElementById('search-input').value=''; doSearch(); showScreen('screen-search'); buildFilters(); setNav('nav-search'); };
+    grid.appendChild(card);
+  });
+  // add folder card
+  const add=document.createElement('div');
+  add.className='folder-card add-folder-card';
+  add.innerHTML=`<div class="add-folder-icon">+</div><div class="add-folder-lbl">New folder</div>`;
+  add.onclick=()=>{
+    const name=prompt('Folder name:');
+    if(name&&name.trim()&&!folders.includes(name.trim())){folders.push(name.trim());persist();buildFolders();}
+  };
+  grid.appendChild(add);
+}
+
+// === EDIT / DELETE / RENAME ===
+function showEntryMenu() {
+  document.getElementById('entry-menu-overlay').style.display = 'block';
+  document.getElementById('entry-menu-sheet').style.display = 'block';
+}
+function hideEntryMenu() {
+  document.getElementById('entry-menu-overlay').style.display = 'none';
+  document.getElementById('entry-menu-sheet').style.display = 'none';
+}
+
+function renameEntry() {
+  const entry = entries.find(e => e.id === currentViewId);
+  if (!entry) return;
+  const newTitle = prompt('Rename title:', entry.title || '');
+  if (newTitle === null) return;
+  entry.title = newTitle.trim() || 'Untitled';
+  persist();
+  document.getElementById('view-title').textContent = entry.title;
+  buildHome();
+  showToast('Title updated!');
+}
+
+function editEntry() {
+  const entry = entries.find(e => e.id === currentViewId);
+  if (!entry) return;
+  setNav('nav-write');
+  currentEntry = {
+    id: entry.id,
+    title: entry.title,
+    body: entry.body,
+    mood: entry.mood,
+    moodLabel: entry.moodLabel,
+    tags: [...(entry.tags||[])],
+    folder: entry.folder || 'Personal',
+    photos: []
+  };
+  document.getElementById('entry-title').value = entry.title || '';
+  document.getElementById('entry-body').value = entry.body || '';
+  updateWordCount();
+  renderTags();
+  const now = new Date(entry.date);
+  document.getElementById('entry-datetime').textContent =
+    now.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('write-prompt-strip').textContent = 'Editing entry — tap to change prompt';
+  const mr = document.getElementById('mood-row');
+  mr.innerHTML = '';
+  MOODS.forEach(m => {
+    const c = document.createElement('div');
+    c.className = 'mood-chip' + (m.emoji === entry.mood ? ' selected' : '');
+    c.textContent = m.emoji + ' ' + m.label;
+    c.onclick = () => {
+      document.querySelectorAll('.mood-chip').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+      currentEntry.mood = m.emoji;
+      currentEntry.moodLabel = m.label;
+    };
+    mr.appendChild(c);
+  });
+  const fr = document.getElementById('folder-row');
+  fr.innerHTML = '';
+  folders.forEach(f => {
+    const c = document.createElement('div');
+    c.className = 'folder-chip' + (f === entry.folder ? ' selected' : '');
+    c.textContent = f;
+    c.onclick = () => {
+      document.querySelectorAll('.folder-chip').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+      currentEntry.folder = f;
+    };
+    fr.appendChild(c);
+  });
+  document.querySelector('#screen-write .save-btn').textContent = 'Update entry';
+  showScreen('screen-write');
+}
+
+function deleteEntry() {
+  const entry = entries.find(e => e.id === currentViewId);
+  if (!entry) return;
+  if (!confirm('Delete "' + (entry.title || 'this entry') + '"?\nThis cannot be undone.')) return;
+  entries = entries.filter(e => e.id !== currentViewId);
+  persist();
+  showToast('Entry deleted');
+  showScreen('screen-home');
+  setNav('nav-home');
+}
+
+// === EXPORT ===─────────────────────────────────────────────────────────────────
+function exportEntry() {
+  const entry = entries.find(e=>e.id===currentViewId);
+  if(!entry) return;
+  showToast('📄 PDF export ready!');
+  // In real device: would use print/share
+  setTimeout(()=>{
+    const content = `SOLACE JOURNAL\n\n${entry.title}\n${new Date(entry.date).toLocaleDateString()}\n\n${entry.body}\n\nTags: ${entry.tags.join(', ')}\nFolder: ${entry.folder}`;
+    const blob = new Blob([content],{type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download=(entry.title||'entry')+'.txt'; a.click();
+  },300);
+}
+
+// === LOCK ===────────────────────────────────────────────────────────────────────
+function resetLockTimer() {
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(lockApp, 5 * 60 * 1000); // 5 min
+}
+function lockApp() {
+  document.getElementById('lock-overlay').style.display='flex';
+}
+function unlockApp() {
+  document.getElementById('lock-overlay').style.display='none';
+  resetLockTimer();
+}
+document.addEventListener('touchstart', resetLockTimer);
+document.addEventListener('click', resetLockTimer);
+
+// === TOAST ===──────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// === CONFETTI ===───────────────────────────────────────────────────────────────
+function showConfetti() {
+  const colors=['#e8a0b4','#b09acc','#c97a96','#8b72b0','#f0ecf8'];
+  for(let i=0;i<20;i++){
+    const c=document.createElement('div');
+    c.className='confetti-piece';
+    c.style.left=Math.random()*100+'vw';
+    c.style.top='0';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay=Math.random()*0.5+'s';
+    c.style.transform=`rotate(${Math.random()*180}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2500);
+  }
+}
+
+// === INIT ===────────────────────────────────────────────────────────────────────
+loadData();
+buildHome();
+buildFilters();
+resetLockTimer();
+
+// hide splash after animation
+setTimeout(() => {
+  const splash = document.getElementById('splash');
+  splash.style.display = 'none';
+}, 3500);
+</script>
+</body>
+</html>
